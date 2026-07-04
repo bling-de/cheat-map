@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>摸金小抄 · 图鉴</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0e14;
+      color: #e8edf5;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+    .app {
+      display: flex;
+      width: 100%;
+      max-width: 1600px;
+      height: 100vh;
+      background: #0b0e14;
+    }
+
+    /* ===== 左侧边栏 ===== */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: #0f151e;
+      border-right: 1px solid #1a202a;
+      padding: 20px 14px;
+      overflow-y: auto;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+    .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #2a3340;
+      border-radius: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      color: #e8edf5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-title small {
+      font-size: 13px;
+      font-weight: 400;
+      color: #6b7a8f;
+    }
+
+    .dir-block {
+      margin-bottom: 24px;
+    }
+    .dir-block .block-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #8aa3c9;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1a202a;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .dir-block .block-label span {
+      color: #4d5f72;
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    .dir-group {
+      margin-bottom: 12px;
+    }
+    .dir-group .dir-head {
+      font-size: 13px;
+      font-weight: 500;
+      color: #6b7a8f;
+      padding: 4px 0 4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: default;
+    }
+    .dir-group .dir-head .badge {
+      background: #1a202a;
+      color: #4d5f72;
+      font-size: 10px;
+      padding: 0 8px;
+      border-radius: 10px;
+      font-weight: 400;
+    }
+    .dir-group .map-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 8px;
+    }
+    .dir-group .map-item {
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #b0c4db;
+      cursor: pointer;
+      transition: 0.15s;
+      border-left: 2px solid transparent;
+      background: transparent;
+      text-align: left;
+      font-weight: 400;
+    }
+    .dir-group .map-item:hover {
+      background: #1a202a;
+      color: #e8edf5;
+      border-left-color: #4a7cf7;
+    }
+    .dir-group .map-item.active-item {
+      background: #1a2633;
+      color: #e8edf5;
+      border-left-color: #f7b84a;
+      font-weight: 500;
+    }
+    .dir-group .map-item .sub {
+      color: #4d5f72;
+      font-size: 11px;
+      margin-left: 6px;
+    }
+
+    .empty-hint {
+      color: #3a4758;
+      font-size: 12px;
+      padding: 6px 8px;
+      font-style: italic;
+    }
+
+    /* ===== 主图区域 ===== */
+    .main {
+      flex: 1;
+      height: 100vh;
+      background: #0b0e14;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .image-wrapper {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+      cursor: grab;
+      background: #0b0e14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      width: 100%;
+    }
+    .image-wrapper:active {
+      cursor: grabbing;
+    }
+    .image-wrapper img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      background: #0b0e14;
+      pointer-events: none;
+      transition: none;
+    }
+
+    .zoom-controls {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+    .zoom-controls button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid #2a3340;
+      background: rgba(11, 14, 20, 0.8);
+      backdrop-filter: blur(4px);
+      color: #e8edf5;
+      font-size: 22px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-controls button:hover {
+      background: #4a7cf7;
+      border-color: #4a7cf7;
+    }
+    .zoom-controls .zoom-level {
+      font-size: 13px;
+      color: #8aa3c9;
+      text-align: center;
+      padding: 4px 0;
+      font-weight: 500;
+    }
+
+    .footer-bar {
+      padding: 12px 24px;
+      background: #0b0e14;
+      border-top: 1px solid #1a202a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .footer-bar .map-name {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .footer-bar .map-detail {
+      font-size: 13px;
+      color: #6b7a8f;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-bar .map-detail .tag {
+      background: #1a202a;
+      padding: 2px 12px 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #8aa3c9;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .footer-bar .map-detail .tag .dir {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e8edf5;
+    }
+
+    /* ===== 右侧边栏 (侧门二) ===== */
+    .sidebar-right {
+      width: 260px;
+      min-width: 260px;
+      background: #0f151e;
+      border-left: 1px solid #1a202a;
+      padding: 20px 14px;
+      overflow-y: auto;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+    .sidebar-right::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar-right::-webkit-scrollbar-track {
+      background: #0b0e14;
+    }
+    .sidebar-right::-webkit-scrollbar-thumb {
+      background: #2a3340;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .sidebar,
+      .sidebar-right {
+        width: 180px;
+        min-width: 180px;
+        padding: 12px 10px;
+      }
+      .dir-group .map-item {
+        font-size: 12px;
+        padding: 3px 6px;
+      }
+    }
+    @media (max-width: 640px) {
+      .app {
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .sidebar,
+      .sidebar-right {
+        width: 100%;
+        min-width: unset;
+        height: auto;
+        max-height: 30vh;
+        border-right: none;
+        border-left: none;
+        border-bottom: 1px solid #1a202a;
+        overflow-y: auto;
+        padding: 12px 14px;
+        flex-shrink: 0;
+      }
+      .sidebar-right {
+        border-top: 1px solid #1a202a;
+        max-height: 30vh;
+      }
+      .main {
+        height: 40vh;
+        flex: 1;
+      }
+      .zoom-controls {
+        bottom: 12px;
+        right: 12px;
+      }
+      .zoom-controls button {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 左侧边栏：侧门一 (map1) -->
+    <div class="sidebar" id="sidebarMap1">
+      <div class="sidebar-title">🧭 侧门一 <small>map1</small></div>
+      <div id="map1Container"></div>
+    </div>
+
+    <!-- 主图 -->
+    <div class="main">
+      <div class="image-wrapper" id="imageWrapper">
+        <img id="mainImage" src="" alt="地图大图" />
+        <div class="zoom-controls">
+          <button id="zoomInBtn" title="放大">＋</button>
+          <div class="zoom-level" id="zoomLevel">100%</div>
+          <button id="zoomOutBtn" title="缩小">−</button>
+          <button id="zoomResetBtn" title="重置" style="font-size:16px;">⟲</button>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <div class="map-name" id="footerMapName">选择左侧地图</div>
+        <div class="map-detail" id="footerPaths"></div>
+      </div>
+    </div>
+
+    <!-- 右侧边栏：侧门二 (map2) -->
+    <div class="sidebar-right" id="sidebarMap2">
+      <div class="sidebar-title">🧭 侧门二 <small>map2</small></div>
+      <div id="map2Container"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================================
+    //  数据 (与之前完全一致)
+    // ============================================================
+    const DIR_MAP = { 左: "←", 前: "↑", 右: "→" };
+
+    const cheatData = [
+      { id: 1, map1: "左-倒L门", map2: "左-T门 右下为折角", image: "images/6.25更新/┏/侧门在下/右路.jpg", front: ["左", "前"], side1: ["右"], side2: ["前", "右"] },
+      { id: 2, map1: "右-双L门", map2: "左-T门 右下为T", image: "images/6.25更新/┏/侧门在右/上路下路.jpg", front: ["左", "前"], side1: ["左", "右"], side2: ["前", "右"] },
+      { id: 3, map1: "北-4门", map2: "北-左下右上门 左红口", image: "images/6.25更新/┗/侧门在上/右路.jpg", front: ["前", "右"], side1: ["左"], side2: ["左", "前", "右"] },
+      { id: 4, map1: "北-红对角门", map2: "北-左下右上门 左红凸", image: "images/6.25更新/┗/侧门在上/左路右路.jpg", front: ["左", "右"], side1: ["左", "右"], side2: ["左", "前", "右"] },
+      { id: 5, map1: "南-L门", map2: "右-T门 左转尽头", image: "images/6.25更新/┗/侧门在中（二侧上可能随机刷新宝藏房）.png", front: ["左", "前", "右"], side1: ["左", "右"], side2: ["左", "前"] },
+      { id: 6, map1: "南-十字门", map2: "右-T门 左转为红", image: "images/6.25更新/┣/侧门在下/左路右路.png", front: ["左", "前"], side1: ["左", "右"], side2: ["右"] },
+      { id: 7, map1: "北-T门", map2: "南-1门", image: "images/6.25更新/┳/侧门在上.jpg", front: ["左", "前"], side1: ["左", "前", "右"], side2: ["前"] },
+      { id: 8, map1: "北-凹门", map2: "右-T门 左转走廊", image: "images/6.25更新/▁┃━/侧门在上/左路右路下路.png", front: ["左", "前", "右"], side1: ["左", "前", "右"], side2: ["左", "前"] },
+      { id: 9, map1: "右-左上右下门", map2: "右-L门", image: "images/6.25更新/▃▃/侧门在右/上路下路.png", front: ["前", "右"], side1: ["左", "右"], side2: ["右"] },
+      { id: 10, map1: "右-锤子门", map2: "右-稿子门", image: "images/6.25更新/▃▃/侧门在右/左路.jpg", front: ["前", "右"], side1: ["前"], side2: ["前"] },
+      { id: 11, map1: "左-倒T门", map2: "右-走廊门", image: "images/6.25更新/▃▃/侧门在左/上路右路（下可能随机刷新宝藏房）.jpg", front: ["左", "前"], side1: ["左", "前", "右"], side2: ["左", "右"] },
+      { id: 12, map1: "左-锤子门 锤红十", map2: "北-左红门", image: "images/6.25更新/▃▃/侧门在左/右路（上可能随机刷新宝藏房）.jpg", front: ["左", "前", "右"], side1: ["左", "右"], side2: ["前", "右"] },
+      { id: 13, map1: "左-锤子门 锤红凸", map2: "北-4门", image: "images/6.25更新/▃▃/侧门在左/右路2.jpg", front: ["左", "前", "右"], side1: ["前"], side2: ["前", "右"] },
+      { id: 14, map1: "左-对角门", map2: "右-上门", image: "images/6.25更新/▃▃/侧门在左/右路3（右红房间）.png", front: ["左", "前", "右"], side1: ["前"], side2: ["前", "右"] },
+      { id: 15, map1: "左-音叉门", map2: "左-多格门", image: "images/6.25更新/▃▃/侧门在左/右路4.png", front: ["前", "右"], side1: ["前"], side2: ["前"] },
+      { id: 16, map1: "北-1门", map2: "左-下Z字门", image: "images/6.25更新/▌/侧门在上/下路.png", front: ["左", "右"], side1: ["前"], side2: ["左", "右"] },
+      { id: 17, map1: "北-红门", map2: "左-北红门", image: "images/6.25更新/▌/侧门在上/左路右路下路.PNG", front: ["左", "前", "右"], side1: ["左", "前", "右"], side2: ["左", "前", "右"] },
+      { id: 18, map1: "南-三缺一门", map2: "北-Y门", image: "images/6.25更新/▌/侧门在下/左路右路.JPG", front: ["左", "前", "右"], side1: ["左", "前", "右"], side2: ["左", "前"] },
+      { id: 19, map1: "左-Y门", map2: "北-左下右上门", image: "images/6.25更新/横Y/侧门在斜左上/斜左下路右路.jpg", front: ["左", "右"], side1: ["前", "右"], side2: ["左", "前", "右"] },
+      { id: 20, map1: "右-L门", map2: "北-L门", image: "images/6.25更新/┗/侧门在右7.3.jpg", front: ["左", "前", "右"], side1: ["右"], side2: ["左"] },
+      { id: 21, map1: "右-骑士门", map2: "右-倒L门", image: "images/6.25更新/▃▃/侧门在右/下路右路7.3.jpg", front: ["前", "右"], side1: ["左", "前", "右"], side2: ["左"] },
+      { id: 22, map1: "左-罐子门", map2: "左-厚T门", image: "images/6.25更新/▃▃/侧门在左/右路 右▃▃ 7.3.jpg", front: ["前", "右"], side1: ["前"], side2: ["左", "前", "右"] },
+      { id: 23, map1: "左-对T门", map2: "右-倒L门", image: "images/6.25更新/▃▃/侧门在左/右路 右丨3 7.3.jpg", front: ["前", "右"], side1: ["左", "前", "右"], side2: ["左"] },
+      { id: 24, map1: "南-红门", map2: "北-倒T门", image: "images/6.25更新/▌/侧门在下/左路上路7.3.jpg", front: ["左", "前", "右"], side1: ["左", "前"], side2: ["左", "前", "右"] },
+    ];
+
+    // ============================================================
+    //  工具
+    // ============================================================
+    function dirsToArrows(dirs) {
+      return dirs.map(d => DIR_MAP[d] || d).join("");
+    }
+    function getMapFirstChar(item, field) {
+      const name = item[field] || "";
+      return name.charAt(0);
+    }
+
+    // ============================================================
+    //  按方向分组 (map1 / map2)
+    // ============================================================
+    function groupByDirection(field) {
+      const groups = { 北: [], 南: [], 左: [], 右: [] };
+      cheatData.forEach(item => {
+        const char = getMapFirstChar(item, field);
+        if (groups[char]) groups[char].push(item);
+        else { /* 忽略无法归类的 */ }
+      });
+      // 排序
+      for (const key of Object.keys(groups)) {
+        groups[key].sort((a, b) => a.id - b.id);
+      }
+      return groups;
+    }
+
+    // ============================================================
+    //  渲染侧边栏
+    // ============================================================
+    const dirOrder = ["北", "南", "左", "右"];
+    const dirLabel = { 北: "🧭 北", 南: "🧭 南", 左: "⬅️ 左", 右: "➡️ 右" };
+
+    function renderSidebar(containerId, field, clickHandler) {
+      const container = document.getElementById(containerId);
+      const groups = groupByDirection(field);
+      let html = "";
+      for (const dir of dirOrder) {
+        const items = groups[dir] || [];
+        html += `<div class="dir-group">`;
+        html += `<div class="dir-head">${dirLabel[dir] || dir} <span class="badge">${items.length}</span></div>`;
+        if (items.length === 0) {
+          html += `<div class="empty-hint">—</div>`;
+        } else {
+          html += `<div class="map-item-list">`;
+          items.forEach(item => {
+            const name = field === 'map1' ? item.map1 : item.map2;
+            html += `<button class="map-item" data-id="${item.id}" data-field="${field}">${name}</button>`;
+          });
+          html += `</div>`;
+        }
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+
+      // 绑定点击
+      container.querySelectorAll('.map-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = parseInt(btn.dataset.id);
+          const data = cheatData.find(d => d.id === id);
+          if (data) clickHandler(data, btn);
+        });
+      });
+    }
+
+    // ============================================================
+    //  主图展示 + 缩放 (复用之前的逻辑)
+    // ============================================================
+    const mainImage = document.getElementById('mainImage');
+    const imageWrapper = document.getElementById('imageWrapper');
+    const footerMapName = document.getElementById('footerMapName');
+    const footerPaths = document.getElementById('footerPaths');
+    const zoomLevel = document.getElementById('zoomLevel');
+
+    let zoomState = {
+      scale: 1,
+      translateX: 0,
+      translateY: 0,
+      minScale: 0.5,
+      maxScale: 5,
+    };
+
+    function applyTransform() {
+      const { scale, translateX, translateY } = zoomState;
+      mainImage.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+      zoomLevel.textContent = Math.round(scale * 100) + "%";
+    }
+
+    function resetZoom() {
+      zoomState.scale = 1;
+      zoomState.translateX = 0;
+      zoomState.translateY = 0;
+      applyTransform();
+    }
+
+    function setScale(newScale, centerX, centerY) {
+      newScale = Math.max(zoomState.minScale, Math.min(zoomState.maxScale, newScale));
+      if (centerX !== undefined && centerY !== undefined) {
+        const rect = imageWrapper.getBoundingClientRect();
+        const img = mainImage;
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        if (imgW > 0 && imgH > 0) {
+          const px = (centerX - rect.left) / rect.width;
+          const py = (centerY - rect.top) / rect.height;
+          const displayW = imgW * zoomState.scale;
+          const displayH = imgH * zoomState.scale;
+          const offsetX = (rect.width - displayW) / 2 + zoomState.translateX;
+          const offsetY = (rect.height - displayH) / 2 + zoomState.translateY;
+          const imgX = (centerX - rect.left - offsetX) / zoomState.scale;
+          const imgY = (centerY - rect.top - offsetY) / zoomState.scale;
+          const newDisplayW = imgW * newScale;
+          const newDisplayH = imgH * newScale;
+          const newOffsetX = (rect.width - newDisplayW) / 2;
+          const newOffsetY = (rect.height - newDisplayH) / 2;
+          zoomState.translateX = newOffsetX + imgX * newScale - (centerX - rect.left);
+          zoomState.translateY = newOffsetY + imgY * newScale - (centerY - rect.top);
+        }
+      }
+      zoomState.scale = newScale;
+      applyTransform();
+    }
+
+    // 鼠标滚轮
+    imageWrapper.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.1 : 0.1;
+      setScale(zoomState.scale + delta, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // 拖拽
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0;
+    let dragStartTranslateX = 0, dragStartTranslateY = 0;
+
+    imageWrapper.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragStartTranslateX = zoomState.translateX;
+      dragStartTranslateY = zoomState.translateY;
+      imageWrapper.style.cursor = 'grabbing';
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      zoomState.translateX = dragStartTranslateX + dx;
+      zoomState.translateY = dragStartTranslateY + dy;
+      applyTransform();
+    });
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        imageWrapper.style.cursor = 'grab';
+      }
+    });
+
+    // 触摸
+    let lastTouchDist = 0;
+    let lastTouchCenterX = 0, lastTouchCenterY = 0;
+    let touchStartTranslateX = 0, touchStartTranslateY = 0;
+    let isTouching = false;
+
+    imageWrapper.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isTouching = true;
+        const t = e.touches[0];
+        dragStartX = t.clientX;
+        dragStartY = t.clientY;
+        dragStartTranslateX = zoomState.translateX;
+        dragStartTranslateY = zoomState.translateY;
+      } else if (e.touches.length === 2) {
+        isTouching = true;
+        const t1 = e.touches[0], t2 = e.touches[1];
+        lastTouchDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+        lastTouchCenterX = (t1.clientX + t2.clientX) / 2;
+        lastTouchCenterY = (t1.clientY + t2.clientY) / 2;
+        touchStartTranslateX = zoomState.translateX;
+        touchStartTranslateY = zoomState.translateY;
+      }
+    }, { passive: true });
+
+    imageWrapper.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && isTouching) {
+        const t = e.touches[0];
+        const dx = t.clientX - dragStartX;
+        const dy = t.clientY - dragStartY;
+        zoomState.translateX = dragStartTranslateX + dx;
+        zoomState.translateY = dragStartTranslateY + dy;
+        applyTransform();
+      } else if (e.touches.length === 2) {
+        const t1 = e.touches[0], t2 = e.touches[1];
+        const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+        const centerX = (t1.clientX + t2.clientX) / 2;
+        const centerY = (t1.clientY + t2.clientY) / 2;
+        const scaleDelta = dist / lastTouchDist;
+        const newScale = zoomState.scale * scaleDelta;
+        const rect = imageWrapper.getBoundingClientRect();
+        const img = mainImage;
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        if (imgW > 0 && imgH > 0) {
+          const px = (centerX - rect.left) / rect.width;
+          const py = (centerY - rect.top) / rect.height;
+          const displayW = imgW * zoomState.scale;
+          const displayH = imgH * zoomState.scale;
+          const offsetX = (rect.width - displayW) / 2 + zoomState.translateX;
+          const offsetY = (rect.height - displayH) / 2 + zoomState.translateY;
+          const imgX = (centerX - rect.left - offsetX) / zoomState.scale;
+          const imgY = (centerY - rect.top - offsetY) / zoomState.scale;
+          const newDisplayW = imgW * newScale;
+          const newDisplayH = imgH * newScale;
+          const newOffsetX = (rect.width - newDisplayW) / 2;
+          const newOffsetY = (rect.height - newDisplayH) / 2;
+          zoomState.translateX = newOffsetX + imgX * newScale - (centerX - rect.left);
+          zoomState.translateY = newOffsetY + imgY * newScale - (centerY - rect.top);
+        }
+        zoomState.scale = Math.max(zoomState.minScale, Math.min(zoomState.maxScale, newScale));
+        lastTouchDist = dist;
+        applyTransform();
+      }
+    }, { passive: false });
+
+    imageWrapper.addEventListener('touchend', () => { isTouching = false; }, { passive: true });
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      const rect = imageWrapper.getBoundingClientRect();
+      setScale(zoomState.scale + 0.2, rect.left + rect.width/2, rect.top + rect.height/2);
+    });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      const rect = imageWrapper.getBoundingClientRect();
+      setScale(zoomState.scale - 0.2, rect.left + rect.width/2, rect.top + rect.height/2);
+    });
+    document.getElementById('zoomResetBtn').addEventListener('click', resetZoom);
+
+    // ============================================================
+    //  点击侧边栏 → 展示大图
+    // ============================================================
+    let activeBtnMap1 = null;
+    let activeBtnMap2 = null;
+
+    function showMap(data, clickedBtn, field) {
+      // 清除同侧高亮
+      const container = clickedBtn.closest('.sidebar, .sidebar-right');
+      container.querySelectorAll('.map-item').forEach(b => b.classList.remove('active-item'));
+      clickedBtn.classList.add('active-item');
+
+      // 更新主图
+      mainImage.src = data.image;
+      mainImage.alt = data.map1 + ' / ' + data.map2;
+      footerMapName.textContent = data.map1 + ' / ' + data.map2;
+      footerPaths.innerHTML = `
+        <span class="tag">🚪正 <span class="dir">${dirsToArrows(data.front)}</span></span>
+        <span class="tag">🚪一 <span class="dir">${dirsToArrows(data.side1)}</span></span>
+        <span class="tag">🚪二 <span class="dir">${dirsToArrows(data.side2)}</span></span>
+      `;
+      // 重置缩放
+      resetZoom();
+
+      // 如果另一侧有高亮，同步高亮同ID
+      const otherField = field === 'map1' ? 'map2' : 'map1';
+      const otherContainer = document.getElementById(otherField === 'map1' ? 'sidebarMap1' : 'sidebarMap2');
+      otherContainer.querySelectorAll('.map-item').forEach(b => {
+        const id = parseInt(b.dataset.id);
+        if (id === data.id) {
+          b.classList.add('active-item');
+        } else {
+          b.classList.remove('active-item');
+        }
+      });
+    }
+
+    // ============================================================
+    //  初始化
+    // ============================================================
+    renderSidebar('map1Container', 'map1', (data, btn) => showMap(data, btn, 'map1'));
+    renderSidebar('map2Container', 'map2', (data, btn) => showMap(data, btn, 'map2'));
+
+    // 默认显示第一个地图
+    if (cheatData.length > 0) {
+      const defaultItem = cheatData[0];
+      // 在两侧高亮第一个
+      const initMap1 = document.querySelector('#map1Container .map-item');
+      const initMap2 = document.querySelector('#map2Container .map-item');
+      if (initMap1) {
+        initMap1.classList.add('active-item');
+        showMap(defaultItem, initMap1, 'map1');
+      } else if (initMap2) {
+        initMap2.classList.add('active-item');
+        showMap(defaultItem, initMap2, 'map2');
+      } else {
+        // 降级
+        mainImage.src = defaultItem.image;
+        footerMapName.textContent = defaultItem.map1 + ' / ' + defaultItem.map2;
+        footerPaths.innerHTML = `
+          <span class="tag">🚪正 <span class="dir">${dirsToArrows(defaultItem.front)}</span></span>
+          <span class="tag">🚪一 <span class="dir">${dirsToArrows(defaultItem.side1)}</span></span>
+          <span class="tag">🚪二 <span class="dir">${dirsToArrows(defaultItem.side2)}</span></span>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
